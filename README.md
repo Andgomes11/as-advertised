@@ -235,6 +235,38 @@ every rule that died and the number it cost — is kept **outside this repositor
 for now. It names third parties throughout, and sanitising it properly is its own
 job rather than a `sed` command.
 
+## How this was built
+
+I wrote this with an AI coding agent, in long sessions where I set the direction
+and made the calls. I would rather say that plainly than leave someone to infer it
+from a 19,000-line first commit.
+
+What the assistance did not produce is the part I would defend in a conversation.
+
+Two early measurements did not hold up — a counter that moved between runs and a
+number I credited to a fix that had not caused it. The rule that came out of that
+is the first thing in [CONTRIBUTING.md](CONTRIBUTING.md): **open every positive
+finding by hand before reporting it.** It is why six of the eight findings in the
+second sweep never left this machine, and why the report says *“could not read it”*
+in 264 places instead of quietly counting those domains as clean.
+
+Three things it caught that no test would have:
+
+- The Brazilian registry **degrades under load and stops publishing the registrant
+  field** — and it degrades toward *fewer* findings, which reads as “nothing here”.
+  A counter that oscillated between 28, 17 and 14 over the same 50 stores was the
+  source misbehaving, not the code improving.
+- The largest cross-brand group looked like a competitor squatting on a client's
+  name. One redirect showed the holder was **the client's own corporate entity** —
+  its defensive portfolio. That check is the difference between a report and an
+  accusation.
+- A brand's own foreign subsidiary, selling its own products on a domain the sweep
+  had never been told about, is indistinguishable from an impostor by content
+  alone. It nearly went out in an email.
+
+Field verification, and the judgement about what a finding is worth before someone
+acts on it, is the work. The code is how it scales.
+
 ## Status
 
 Working software with measured behaviour, not a product. There is no hosted
