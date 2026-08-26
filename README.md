@@ -2,6 +2,7 @@
 
 **A rules engine that checks whether a digital offer delivers what its ad promised — and whether the domain selling it belongs to the brand it invokes.**
 
+[![ci](https://github.com/Andgomes11/motor-confianca/actions/workflows/ci.yml/badge.svg)](https://github.com/Andgomes11/motor-confianca/actions/workflows/ci.yml)
 [![License: FSL-1.1-ALv2](https://img.shields.io/badge/license-FSL--1.1--ALv2-16656e)](LICENSE.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522.6-16656e)](package.json)
 [![Tests](https://img.shields.io/badge/tests-355%20passing-16656e)](test)
