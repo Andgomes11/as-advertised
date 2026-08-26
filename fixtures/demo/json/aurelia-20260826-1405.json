@@ -1,0 +1,207 @@
+{
+  "marca": "Aurelia",
+  "oficiais": [
+    "aurelia.com.br",
+    "aurelia.com"
+  ],
+  "rodadaEm": "2026-08-26T14:05:40.000Z",
+  "motor": "demo00000001",
+  "candidatosGerados": 800,
+  "ativosEmDns": 10,
+  "respostasRdapDegradadas": 0,
+  "achados": [
+    {
+      "dominio": "aurelia-shop.shop",
+      "natureza": "loja",
+      "ameaca": true,
+      "usaMarca": true,
+      "incompativel": false,
+      "motivo": "estrutura de comércio ativa (checkout, add-to-cart) e a página usa o nome \"Aurelia\"",
+      "regras": [
+        "COM-01"
+      ],
+      "degradado": false,
+      "nivel": "Crítico",
+      "idadeDias": 22,
+      "urlFinal": "https://aurelia-shop.shop/",
+      "impressao": {
+        "titulo": "Aurelia | Official Store",
+        "cabecalhos": [
+          "new collection",
+          "free shipping"
+        ],
+        "hash": "e5f6070809000005"
+      }
+    },
+    {
+      "dominio": "aurelas.shop",
+      "natureza": "loja",
+      "ameaca": true,
+      "usaMarca": true,
+      "incompativel": false,
+      "motivo": "estrutura de comércio ativa (checkout, add-to-cart) e a página usa o nome \"Aurelia\"",
+      "regras": [
+        "COM-01"
+      ],
+      "degradado": false,
+      "nivel": "Crítico",
+      "idadeDias": 41,
+      "urlFinal": "https://aurelas.shop/",
+      "impressao": {
+        "titulo": "Aurelia | Sandals & Flip Flops",
+        "cabecalhos": [
+          "our summer picks",
+          "free shipping"
+        ],
+        "hash": "a1b2c3d4e5f60001"
+      }
+    },
+    {
+      "dominio": "aureliaoutlet.com",
+      "natureza": "redireciona",
+      "ameaca": false,
+      "usaMarca": true,
+      "incompativel": false,
+      "motivo": "redireciona para forsale.example-market.com — o conteúdo é de lá, não deste domínio.",
+      "regras": [
+        "COM-01"
+      ],
+      "degradado": false,
+      "nivel": "Atenção",
+      "idadeDias": 1204,
+      "destino": "forsale.example-market.com",
+      "urlFinal": "https://forsale.example-market.com/aureliaoutlet.com",
+      "impressao": {
+        "titulo": "aureliaoutlet.com is for sale — US$ 2,400",
+        "cabecalhos": [
+          "aureliaoutlet.com"
+        ],
+        "hash": "b2c3d4e5f6070002"
+      }
+    },
+    {
+      "dominio": "aurelia.net",
+      "natureza": "estacionado",
+      "ameaca": false,
+      "usaMarca": false,
+      "incompativel": false,
+      "motivo": "página de estacionamento (parking-lander) — domínio retido, não operado",
+      "regras": [
+        "COM-01"
+      ],
+      "degradado": false,
+      "nivel": "Atenção",
+      "idadeDias": 2311,
+      "urlFinal": "https://aurelia.net/lander"
+    },
+    {
+      "dominio": "aureliastore.com.br",
+      "natureza": "loja",
+      "ameaca": false,
+      "usaMarca": true,
+      "incompativel": true,
+      "motivo": "o titular do domínio (Registrante Exemplo 1 (dado sintético)) tem o próprio nome da marca — negócio homônimo é o mais provável; confirmar com a marca",
+      "regras": [
+        "COM-01"
+      ],
+      "degradado": false,
+      "nivel": "Atenção",
+      "idadeDias": 1502,
+      "titular": "Registrante Exemplo 1 (dado sintético)",
+      "urlFinal": "https://aureliastore.com.br/",
+      "impressao": {
+        "titulo": "Aurelia Store — utensílios",
+        "cabecalhos": [
+          "novidades"
+        ],
+        "hash": "c3d4e5f607080003"
+      }
+    },
+    {
+      "dominio": "aurelia.com.br",
+      "natureza": "redireciona_para_oficial",
+      "ameaca": false,
+      "usaMarca": true,
+      "incompativel": false,
+      "motivo": "redireciona para aurelia.com.br, que é domínio oficial da marca — registro defensivo",
+      "regras": [
+        "COM-01"
+      ],
+      "degradado": false,
+      "nivel": "Atenção",
+      "idadeDias": 4102
+    },
+    {
+      "dominio": "aurellia.com",
+      "natureza": "inacessivel",
+      "ameaca": false,
+      "usaMarca": false,
+      "incompativel": false,
+      "motivo": "não foi possível abrir: fetch failed (CERT_HAS_EXPIRED)",
+      "regras": [
+        "COM-01"
+      ],
+      "degradado": false,
+      "nivel": "Atenção",
+      "idadeDias": 3001
+    },
+    {
+      "dominio": "aurelia.store",
+      "natureza": "inacessivel",
+      "ameaca": false,
+      "usaMarca": false,
+      "incompativel": false,
+      "motivo": "não foi possível abrir: HTTP 403",
+      "regras": [
+        "COM-01"
+      ],
+      "degradado": false,
+      "nivel": "Atenção",
+      "idadeDias": 880
+    },
+    {
+      "dominio": "aurelia.club",
+      "natureza": "loja",
+      "ameaca": true,
+      "usaMarca": true,
+      "incompativel": false,
+      "motivo": "estrutura de comércio ativa (checkout, formas de pagamento) e a página usa o nome \"Aurelia\"",
+      "regras": [
+        "COM-01"
+      ],
+      "degradado": false,
+      "nivel": "Crítico",
+      "idadeDias": 1990,
+      "impressao": {
+        "titulo": "Aurelia Club | Shop",
+        "cabecalhos": [
+          "sale",
+          "checkout"
+        ],
+        "hash": "f607080900010006"
+      }
+    },
+    {
+      "dominio": "aureliabrasil.shop",
+      "natureza": "loja",
+      "ameaca": true,
+      "usaMarca": true,
+      "incompativel": false,
+      "motivo": "estrutura de comércio ativa (add to cart, checkout) e a página usa o nome \"Aurelia\"",
+      "regras": [
+        "COM-01"
+      ],
+      "degradado": false,
+      "nivel": "Crítico",
+      "idadeDias": 6,
+      "urlFinal": "https://aureliabrasil.shop/",
+      "impressao": {
+        "titulo": "Aurelia Brasil | Loja Oficial",
+        "cabecalhos": [
+          "frete grátis"
+        ],
+        "hash": "0708090001020007"
+      }
+    }
+  ]
+}

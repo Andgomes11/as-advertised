@@ -1,0 +1,33 @@
+{
+  "name": "motor-confianca",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Motor de regras e harness de avaliação do assistente de verificação de ofertas digitais",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "eval": "node --experimental-strip-types --no-warnings src/eval/run.ts",
+    "consultar": "node --experimental-strip-types --no-warnings src/cli/consultar.ts",
+    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "fixture": "python3 tools/extract-planilha.py ../planilha_validacao_verificador_anuncios_preenchida.xlsx fixtures/casos.json",
+    "verificar": "node --env-file-if-exists=.env --experimental-strip-types --no-warnings src/cli/verificar.ts",
+    "lote": "node --env-file-if-exists=.env --experimental-strip-types --no-warnings src/cli/lote.ts",
+    "lote-dominios": "node --experimental-strip-types --no-warnings src/cli/lote-dominios.ts",
+    "vigiar": "node --experimental-strip-types --no-warnings src/cli/vigiar.ts",
+    "console": "node --env-file-if-exists=.env --experimental-strip-types --no-warnings src/console/servidor.ts",
+    "diferenca": "node --experimental-strip-types --no-warnings src/cli/diferenca.ts",
+    "console:demo": "PASTA_DADOS=fixtures/demo npm run console",
+    "diferenca:demo": "PASTA_DADOS=fixtures/demo npm run diferenca --"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.1",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.120.0",
+    "zod": "^4.4.3"
+  }
+}

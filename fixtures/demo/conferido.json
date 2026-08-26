@@ -1,0 +1,8 @@
+{
+  "titular:Registrante Exemplo 1 (dado sintético)": {
+    "veredito": "synthetic example — a hand-checked verdict looks like this",
+    "nota": "This dataset is fictional. In real runs this field carries the evidence that confirmed or dismissed the group, who checked it and when — the record that keeps the screen from becoming an accusation generator.",
+    "quem": "demo",
+    "quando": "2026-08-26"
+  }
+}

@@ -1,0 +1,295 @@
+/*
+ * Palco, não painel.
+ *
+ * Esta tela é apresentada numa tela compartilhada enquanto alguém fala. Por isso
+ * corpo grande, uma coisa por vez, e o domínio como objeto tipográfico: a
+ * enganação vive em uma letra, e o desvio em relação ao nome real é a peça de
+ * assinatura. Tudo o mais fica quieto para essa marcação ser a única coisa
+ * chamativa.
+ *
+ * Escuro por decisão: o laudo que se envia é documento e é claro; a tela que se
+ * apresenta é palco. Medium diferente, tratamento diferente.
+ */
+:root {
+  --chao: #0c1618;
+  --chao-2: #122225;
+  --chao-3: #172c30;
+  --tinta: #f2efe9;
+  --tinta-2: #cfd8d6;
+  --apagado: #8fa3a5;
+  --linha: #23393d;
+  --latao: #c9993f;
+  --latao-fraco: #3a2f18;
+  --critico: #e0685f;
+  --critico-fraco: #3a1f1d;
+  --bom: #6fb08a;
+  --bom-fraco: #17301f;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--chao);
+  color: var(--tinta);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Numeral e etiqueta em condensado: cara de registro, e ocupa pouca largura
+   mesmo em corpo enorme. Nunca em prosa. */
+.numeral, .etapa-valor, .etapa-rotulo, .assinatura, .aba, label, .rotulo, h1, h2 {
+  font-family: 'Big Shoulders Display', 'Instrument Sans', sans-serif;
+}
+.mono, .dom, .hash, .data { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+h1 {
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+}
+h2 { font-size: 30px; font-weight: 700; text-transform: uppercase; letter-spacing: .015em; margin: 0 0 8px; }
+p { margin: 0 0 14px; max-width: 68ch; }
+.lede { color: var(--tinta-2); font-size: 19px; }
+.vazio { color: var(--apagado); font-style: italic; }
+em { color: var(--tinta); font-style: italic; }
+
+/* ── topo ─────────────────────────────────────────────────────── */
+.topo { border-bottom: 1px solid var(--linha); background: var(--chao); position: sticky; top: 0; z-index: 6; }
+.faixa {
+  max-width: 1080px; margin: 0 auto; padding: 0 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+}
+.assinatura {
+  font-size: 15px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--latao); padding: 18px 0;
+}
+.abas { display: flex; gap: 4px; }
+.aba {
+  font-size: 17px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  background: none; border: 0; border-bottom: 2px solid transparent;
+  color: var(--apagado); padding: 18px 14px; cursor: pointer;
+}
+.aba:hover { color: var(--tinta); }
+.aba.ativa { color: var(--tinta); border-bottom-color: var(--latao); }
+.aba:focus-visible { outline: 2px solid var(--latao); outline-offset: -2px; }
+
+main { max-width: 1080px; width: 100%; margin: 0 auto; padding: 44px 28px 100px; flex: 1 0 auto; }
+.oculta { display: none !important; }
+.cabeca { margin-bottom: 30px; }
+
+/* ── partida ──────────────────────────────────────────────────── */
+.partida { margin-bottom: 64px; }
+.campos { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; margin-top: 26px; }
+.campo { display: flex; flex-direction: column; gap: 7px; flex: 1 1 250px; }
+.campo-curto { flex: 0 0 130px; }
+label { font-size: 15px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--apagado); }
+input {
+  font-family: 'JetBrains Mono', monospace; font-size: 19px;
+  padding: 13px 14px; border: 0; border-bottom: 2px solid var(--linha); border-radius: 0;
+  background: transparent; color: var(--tinta);
+}
+input::placeholder { color: #55696c; }
+input:focus { outline: 0; border-bottom-color: var(--latao); }
+input:focus-visible { outline: 0; }
+input.invalido { border-bottom-color: var(--critico); }
+.erro-campo { font-size: 15px; color: var(--critico); min-height: 1.1em; }
+.botao {
+  font-family: 'Big Shoulders Display', sans-serif;
+  font-size: 21px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  background: var(--latao); color: #10191a; border: 0; border-radius: 2px;
+  padding: 14px 30px; cursor: pointer;
+}
+.botao:hover { filter: brightness(1.12); }
+.botao:disabled { background: var(--chao-3); color: var(--apagado); cursor: progress; }
+.botao:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+.nota-partida { color: var(--apagado); font-size: 16px; margin: 18px 0 0; }
+
+/* ── o funil ──────────────────────────────────────────────────── */
+/* O convite substitui a linha da marca enquanto nada está rodando: sem ele, a
+   primeira tela é um formulário flutuando no vazio, e o funil dormente abaixo não
+   se explica. */
+.convite { color: var(--apagado); font-size: 17px; margin: 0 0 34px; }
+.marca-corrente {
+  font-family: 'Big Shoulders Display', sans-serif;
+  font-size: clamp(40px, 7vw, 76px); font-weight: 800; text-transform: uppercase;
+  letter-spacing: .02em; line-height: 1; margin: 0 0 40px;
+  display: flex; align-items: center; gap: 16px;
+}
+.pulso {
+  width: 12px; height: 12px; border-radius: 50%; background: var(--latao);
+  animation: bater 1.1s ease-in-out infinite;
+}
+.pulso.parado { animation: none; background: var(--linha); }
+@keyframes bater { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+.funil { list-style: none; margin: 0 0 40px; padding: 0; }
+.etapa {
+  position: relative; padding: 0 0 34px 0;
+  display: grid; grid-template-columns: minmax(150px, 210px) 1fr; gap: 4px 26px;
+  align-items: baseline; opacity: .28; transition: opacity .45s ease;
+}
+.etapa.viva { opacity: 1; }
+.etapa:not(:last-child)::after {
+  content: ''; position: absolute; left: 6px; top: 76%; bottom: 4px;
+  width: 1px; background: var(--linha);
+}
+.etapa-valor {
+  grid-row: span 2; font-size: clamp(64px, 12vw, 132px); font-weight: 800;
+  line-height: .82; letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+.etapa-alvo .etapa-valor { color: var(--latao); }
+.etapa-rotulo {
+  align-self: end; font-size: clamp(20px, 2.4vw, 27px); font-weight: 700;
+  text-transform: uppercase; letter-spacing: .05em; color: var(--tinta);
+}
+.etapa-nota { font-family: 'Instrument Sans', sans-serif; font-size: 16px; color: var(--apagado); max-width: 46ch; }
+
+/* ── achados ──────────────────────────────────────────────────── */
+.achados { display: flex; flex-direction: column; gap: 14px; }
+.achado {
+  background: var(--chao-2); border-left: 3px solid var(--borda, var(--linha));
+  border-radius: 0 3px 3px 0; padding: 20px 24px;
+  animation: entrar .3s ease both;
+}
+@keyframes entrar { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.achado-critico { --borda: var(--critico); background: #16201f; }
+.achado-latao { --borda: var(--latao); }
+.achado-quieto { --borda: var(--linha); }
+.achado-bom { --borda: var(--bom); }
+
+/* Nome de pessoa ou empresa quebra entre palavras, não no meio delas: a chave de
+   um grupo por titular não é domínio. */
+.chave-grande { word-break: normal !important; overflow-wrap: anywhere; }
+
+/* A assinatura: o domínio grande, com o desvio em relação ao nome real marcado. */
+.dom-grande {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(22px, 3.4vw, 34px); font-weight: 500; letter-spacing: -.01em;
+  line-height: 1.25; word-break: break-all; margin: 0 0 8px;
+}
+.dom-grande .tld { color: var(--apagado); }
+.dom-grande mark {
+  background: var(--latao-fraco); color: var(--latao);
+  padding: 0 .08em; border-radius: 2px; font-weight: 700;
+}
+.dom-grande .falta {
+  color: var(--latao); font-weight: 700; opacity: .9;
+  border-bottom: 2px solid var(--latao); padding: 0 .12em; margin: 0 .02em;
+}
+.achado-linha { font-size: 17px; color: var(--tinta-2); margin: 0; }
+.achado-linha + .achado-linha { margin-top: 4px; }
+.achado-meta {
+  display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+  margin-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--apagado);
+}
+.selo {
+  font-family: 'Big Shoulders Display', sans-serif; font-size: 15px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase; padding: 2px 9px; border-radius: 2px;
+}
+.selo-critico { background: var(--critico-fraco); color: var(--critico); }
+.selo-latao { background: var(--latao-fraco); color: var(--latao); }
+.selo-quieto { background: var(--chao-3); color: var(--apagado); }
+.selo-bom { background: var(--bom-fraco); color: var(--bom); }
+
+/* ── fecho da varredura ───────────────────────────────────────── */
+.fecho { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--linha); }
+.placar { display: flex; flex-wrap: wrap; gap: 34px; margin-bottom: 18px; }
+.placar-item { display: flex; flex-direction: column; }
+.placar-valor {
+  font-family: 'Big Shoulders Display', sans-serif; font-size: 46px; font-weight: 800;
+  line-height: 1; font-variant-numeric: tabular-nums;
+}
+.placar-rotulo { font-size: 15px; color: var(--apagado); letter-spacing: .04em; }
+.placar-item.destaque .placar-valor { color: var(--latao); }
+
+/* ── avisos ───────────────────────────────────────────────────── */
+.aviso {
+  border-left: 3px solid var(--latao); background: var(--chao-2);
+  padding: 16px 20px; margin-bottom: 18px; font-size: 17px; color: var(--tinta-2);
+}
+.aviso-erro { border-left-color: var(--critico); }
+.aviso strong { color: var(--tinta); }
+.aviso pre {
+  margin: 10px 0 0; white-space: pre-wrap; font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; color: var(--apagado); max-height: 200px; overflow: auto;
+}
+
+/* ── lista de marcas ──────────────────────────────────────────── */
+.lista-marcas { display: flex; flex-direction: column; }
+.marca-linha {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  padding: 20px 4px; border-bottom: 1px solid var(--linha);
+  background: none; border-left: 0; border-right: 0; border-top: 0;
+  width: 100%; text-align: left; cursor: pointer; color: inherit;
+}
+.marca-linha:hover { background: var(--chao-2); }
+.marca-linha:focus-visible { outline: 2px solid var(--latao); outline-offset: -2px; }
+.marca-linha.aberta { background: var(--chao-2); }
+.marca-nome {
+  font-family: 'Big Shoulders Display', sans-serif; font-size: 30px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .02em; line-height: 1;
+}
+.marca-numeros { display: flex; gap: 26px; flex-wrap: wrap; }
+.mini { display: flex; flex-direction: column; align-items: flex-end; min-width: 54px; }
+.mini-valor {
+  font-family: 'JetBrains Mono', monospace; font-size: 21px; font-weight: 500;
+  font-variant-numeric: tabular-nums; line-height: 1.1;
+}
+.mini.forte .mini-valor { color: var(--latao); font-weight: 700; }
+.mini-rotulo { font-size: 13px; color: var(--apagado); letter-spacing: .03em; }
+
+/* ── detalhe ──────────────────────────────────────────────────── */
+#detalhe { margin-top: 0; }
+
+/* Voltar precisa ser óbvio e alto na tela: quem entrou num relatório de 40 fichas
+   não deve procurar como sair. */
+.voltar {
+  font-family: 'Big Shoulders Display', sans-serif;
+  font-size: 17px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  background: none; border: 0; border-bottom: 1px solid var(--linha);
+  color: var(--apagado); padding: 8px 0; margin-bottom: 26px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.voltar:hover { color: var(--tinta); border-bottom-color: var(--latao); }
+.voltar:focus-visible { outline: 2px solid var(--latao); outline-offset: 3px; }
+.bloco { margin-bottom: 34px; }
+.rotulo {
+  display: block; font-size: 17px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--latao); margin-bottom: 10px;
+}
+.bloco-nota { color: var(--apagado); font-size: 16px; margin: 0 0 14px; }
+.nota-conferido {
+  margin: 12px 0 0; padding: 12px 16px; background: var(--chao-3);
+  border-left: 2px solid var(--bom); font-size: 16px; color: var(--tinta-2);
+}
+.grupo-membros { margin: 10px 0 0; padding: 0; list-style: none; }
+.grupo-membros li {
+  font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--tinta-2);
+  padding: 3px 0;
+}
+.grupo-membros .marca-de { color: var(--apagado); }
+
+.pe { border-top: 1px solid var(--linha); flex: 0 0 auto; }
+.pe p { max-width: 1080px; margin: 0 auto; padding: 22px 28px; font-size: 15px; color: var(--apagado); }
+
+@media (max-width: 620px) {
+  .etapa { grid-template-columns: 1fr; gap: 2px; }
+  .etapa-valor { grid-row: auto; }
+  .etapa:not(:last-child)::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}

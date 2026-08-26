@@ -1,0 +1,34 @@
+# ── secrets ───────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── dependencies & noise ──────────────────────────────────────────
+node_modules/
+*.log
+.DS_Store
+
+# ── third-party data, deliberately not published ──────────────────
+# Scan results name real domains and, for .br registries, real people:
+# 29 registrants in the local dataset are natural persons. Publishing a
+# person's name next to the word "impostor" has no lawful basis under the
+# Brazilian LGPD, and no disclaimer in a public repository protects them.
+# The engineering is the portfolio; the accusations are not.
+resultados/
+evidencias/
+emails-marcas.md
+*.docx
+*.xlsx
+*.jpeg
+*.jpg
+*.png
+!docs/media/*.png
+
+# List of 56 identifiable small shops used for one measurement. The
+# methodology (fixtures/COLETA.md) is the publishable part; the list is not.
+fixtures/lojas-pequenas.txt
+
+# The original engineering log (1,356 lines) names third parties and natural
+# persons throughout. It stays local until sanitised; the English README is the
+# published record.
+docs/engineering-log.pt-BR.md

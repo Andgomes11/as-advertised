@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigilância de marca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="faixa">
+    <span class="assinatura">vigilância de marca</span>
+    <nav class="abas" role="tablist">
+      <button class="aba ativa" data-tela="rodar" role="tab" aria-selected="true">Varrer</button>
+      <button class="aba" data-tela="relatorios" role="tab" aria-selected="false">Varreduras</button>
+      <button class="aba" data-tela="cruzamento" role="tab" aria-selected="false">Entre marcas</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ═══ varrer ao vivo ═══════════════════════════════════════ -->
+  <section id="tela-rodar" class="tela">
+
+    <form id="form-varredura" class="partida">
+      <h1>Qual marca?</h1>
+      <div class="campos">
+        <div class="campo">
+          <label for="marca">Nome</label>
+          <input id="marca" type="text" placeholder="Havaianas" autocomplete="off" spellcheck="false" required>
+          <span class="erro-campo" id="erro-marca"></span>
+        </div>
+        <div class="campo">
+          <label for="oficiais">Domínios de vocês</label>
+          <input id="oficiais" type="text" placeholder="havaianas.com.br, havaianas.com" autocomplete="off" spellcheck="false" required>
+          <span class="erro-campo" id="erro-oficiais"></span>
+        </div>
+        <div class="campo campo-curto">
+          <label for="limite">Variações</label>
+          <input id="limite" type="number" value="800" min="50" max="2000" step="50">
+          <span class="erro-campo" id="erro-limite"></span>
+        </div>
+        <button type="submit" id="botao-rodar" class="botao">Varrer agora</button>
+      </div>
+      <p class="nota-partida">
+        Inclua os domínios estrangeiros da marca. O que fica de fora vira alarme
+        falso; o que entra errado vira silêncio.
+      </p>
+    </form>
+
+    <div id="palco" class="palco">
+      <p class="marca-corrente oculta" id="marca-corrente"><span id="nome-corrente"></span><span class="pulso parado" id="pulso"></span></p>
+      <p class="convite" id="convite">O que aparece abaixo acontece ao vivo, na ordem em que a varredura descobre.</p>
+
+      <ol class="funil" id="funil">
+        <li class="etapa" data-etapa="candidatos">
+          <span class="etapa-valor" id="v-candidatos">?</span>
+          <span class="etapa-rotulo">variações do nome geradas</span>
+          <span class="etapa-nota">troca, supressão e duplicação de letra, prefixo comercial, e uma lista de domínios de topo</span>
+        </li>
+        <li class="etapa" data-etapa="dns">
+          <span class="etapa-valor" id="v-dns">?</span>
+          <span class="etapa-rotulo">existem de verdade</span>
+          <span class="etapa-nota">as outras ninguém registrou</span>
+        </li>
+        <li class="etapa etapa-alvo" data-etapa="achado">
+          <span class="etapa-valor" id="v-achado">?</span>
+          <span class="etapa-rotulo">vendendo com o seu nome</span>
+          <span class="etapa-nota" id="nota-julgando">lendo o registro e a página de cada uma</span>
+        </li>
+      </ol>
+
+      <div id="erro-varredura"></div>
+      <div id="achados" class="achados"></div>
+      <div id="fecho" class="fecho oculta"></div>
+    </div>
+  </section>
+
+  <!-- ═══ varreduras gravadas ══════════════════════════════════ -->
+  <section id="tela-relatorios" class="tela oculta">
+    <div class="cabeca" id="cabeca-varreduras">
+      <h1>Varreduras</h1>
+      <p class="lede">Cada linha é a leitura mais recente de uma marca. A contagem já desconta o que a conferência à mão derrubou.</p>
+    </div>
+    <div id="aviso-relatorios"></div>
+    <div id="lista-marcas" class="lista-marcas"><p class="vazio">Carregando…</p></div>
+    <div id="detalhe" class="oculta"></div>
+  </section>
+
+  <!-- ═══ entre marcas ═════════════════════════════════════════ -->
+  <section id="tela-cruzamento" class="tela oculta">
+    <div class="cabeca">
+      <h1>O mesmo dono em duas marcas</h1>
+      <p class="lede">
+        Nenhum destes sinais diz <em>intenção</em>: quem defende a marca e quem a
+        retém para revender registram igual. Titular é o único que a fonte afirma —
+        destino e impressão de página são inferência.
+      </p>
+    </div>
+    <div id="lista-grupos"><p class="vazio">Carregando…</p></div>
+  </section>
+
+</main>
+
+<footer class="pe">
+  <p>Lista de revisão humana, não de derrubada automática. De fora não é possível afirmar que uma loja não tem contrato com a marca.</p>
+</footer>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

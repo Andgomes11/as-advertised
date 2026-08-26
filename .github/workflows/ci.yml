@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.6'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      # The suite is offline by design: every source lookup crosses an adapter,
+      # so CI needs no network and no API key.
+      - run: npm test

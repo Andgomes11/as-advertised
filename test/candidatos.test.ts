@@ -1,0 +1,168 @@
+/**
+ * Geração de domínios candidatos a se passar por uma marca.
+ *
+ * É a peça que faltava para o produto B2B: o motor sabe verificar um domínio
+ * suspeito, mas não sabe ACHAR o domínio. Proteção de marca é, antes de tudo,
+ * um problema de descoberta.
+ *
+ * As duas regras que os testes prendem são negativas, e as duas custam caro se
+ * quebrarem: nunca gerar o domínio legítimo da própria marca (falso positivo
+ * garantido, e logo no cliente que paga), e nunca explodir combinatoriamente.
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+  ehSubdominioHospedado,
+  gerarCandidatos,
+  normalizarMarca,
+} from '../src/discovery/candidatos.ts';
+
+describe('normalizarMarca', () => {
+  it('reduz a marca à raiz usável em domínio', () => {
+    assert.equal(normalizarMarca('Magazine Luiza'), 'magazineluiza');
+    assert.equal(normalizarMarca('O Boticário'), 'oboticario');
+  });
+
+  it('aceita a marca já em forma de domínio', () => {
+    assert.equal(normalizarMarca('magazineluiza.com.br'), 'magazineluiza');
+  });
+});
+
+describe('gerarCandidatos', () => {
+  const gerar = (marca: string, over = {}) =>
+    gerarCandidatos({ marca, oficiais: ['magazineluiza.com.br'], ...over });
+
+  it('gera variações com sufixo comercial', () => {
+    const c = gerar('magazineluiza');
+    assert.equal(c.includes('magazineluiza-ofertas.com.br'), true);
+    assert.equal(c.includes('magazineluizapromocao.com.br'), true);
+  });
+
+  it('gera troca de TLD', () => {
+    const c = gerar('magazineluiza');
+    assert.equal(c.includes('magazineluiza.shop'), true);
+    assert.equal(c.includes('magazineluiza.online'), true);
+  });
+
+  it('gera omissão e duplicação de letra', () => {
+    const c = gerarCandidatos({ marca: 'natura', oficiais: [] });
+    assert.equal(c.includes('ntura.com.br'), true);   // omissão
+    assert.equal(c.includes('naturaa.com.br'), true); // duplicação
+  });
+
+  it('NUNCA devolve o domínio oficial da marca', () => {
+    // Se isso quebrar, o primeiro alerta que o cliente recebe é sobre ele mesmo.
+    const c = gerar('magazineluiza');
+    assert.equal(c.includes('magazineluiza.com.br'), false);
+  });
+
+  it('exclui todos os oficiais informados, não só o primeiro', () => {
+    const c = gerarCandidatos({
+      marca: 'magazineluiza',
+      oficiais: ['magazineluiza.com.br', 'magazineluiza.com', 'magalu.com.br'],
+    });
+    assert.equal(c.includes('magazineluiza.com'), false);
+  });
+
+  it('não devolve duplicatas', () => {
+    const c = gerar('magazineluiza');
+    assert.equal(new Set(c).size, c.length);
+  });
+
+  it('respeita um teto para não explodir', () => {
+    const c = gerarCandidatos({ marca: 'magazineluiza', oficiais: [], limite: 50 });
+    assert.equal(c.length, 50);
+  });
+
+  it('todo candidato é um domínio sintaticamente válido', () => {
+    for (const d of gerarCandidatos({ marca: 'o-boticario', oficiais: [] })) {
+      assert.match(d, /^[a-z0-9][a-z0-9-]*(\.[a-z]{2,})+$/, `inválido: ${d}`);
+    }
+  });
+});
+
+describe('TLDs de alta taxa de abuso', () => {
+  /**
+   * As três imposturas achadas em 25/08/2026 estavam TODAS em `.shop` — TLD
+   * barato e sem conferência de titular. O Spamhaus aponta a mesma família
+   * (.cfd, .top, .xyz, .icu, .sbs, .click, .bond, .cam) como a de maior taxa
+   * de abuso proporcional.
+   *
+   * A ordem importa mais que a lista: o teto corta a cauda, e a marca exata num
+   * TLD barato foi onde os positivos apareceram — não a permutação obscura.
+   */
+  it('cobre os TLDs de maior abuso', () => {
+    const c = gerarCandidatos({ marca: 'aurelia', oficiais: [] });
+    for (const tld of ['shop', 'top', 'xyz', 'icu', 'sbs', 'cfd', 'click', 'bond']) {
+      assert.equal(c.includes(`aurelia.${tld}`), true, `faltou .${tld}`);
+    }
+  });
+
+  it('a marca exata em TLD barato vem antes de qualquer permutação', () => {
+    // O teto corta a cauda, então a ordem é o desenho: os três positivos
+    // confirmados eram a marca exata ou quase, em TLD barato — não permutação
+    // obscura em .com.br.
+    const c = gerarCandidatos({ marca: 'aurelia', oficiais: [] });
+    const exatoBarato = c.indexOf('aurelia.icu');
+    const permutado = c.indexOf('aurelia-ofertas.com.br');
+    assert.notEqual(exatoBarato, -1);
+    assert.notEqual(permutado, -1);
+    assert.equal(exatoBarato < permutado, true);
+  });
+
+  it('.com.br continua primeiro entre os exatos — é onde loja brasileira mora', () => {
+    const c = gerarCandidatos({ marca: 'aurelia', oficiais: [] });
+    assert.equal(c[0], 'aurelia.com.br');
+  });
+});
+
+describe('subdomínio de plataforma e afixos em português', () => {
+  /**
+   * O golpe brasileiro frequentemente não compra domínio: hospeda em plataforma
+   * de terceiro — `marca.myshopify.com`, `marca-oficial.wixsite.com`. Dois dos
+   * destinos de redirecionamento que já apareceram nas rodadas eram assim
+   * (`ganadoassessoria.wixsite.com`, `ellixidil.wpcomstaging.com`).
+   *
+   * Essas plataformas têm wildcard DNS: `naoexisteisso.myshopify.com` resolve.
+   * Então o filtro barato de DNS não funciona nelas, e a idade do domínio pai
+   * não diz nada sobre o subdomínio. Quem filtra é a página.
+   */
+  it('não gera subdomínio de plataforma por padrão', () => {
+    // Medido: 61 sondados na Aurelia, zero imposturas, e cada um custa um
+    // HTTP porque o wildcard DNS não filtra. A capacidade fica, o padrão muda.
+    const c = gerarCandidatos({ marca: 'aurelia', oficiais: [] });
+    assert.equal(c.some((d) => d.endsWith('.myshopify.com')), false);
+  });
+
+  it('gera subdomínio nas plataformas quando pedido', () => {
+    const c = gerarCandidatos({ marca: 'aurelia', oficiais: [], incluirHospedados: true });
+    for (const h of ['myshopify.com', 'wixsite.com', 'lojaintegrada.com.br']) {
+      assert.equal(c.includes(`aurelia.${h}`), true, `faltou ${h}`);
+    }
+  });
+
+  it('marca subdomínio hospedado, para o DNS e o RDAP não serem usados neles', () => {
+    assert.equal(ehSubdominioHospedado('aurelia.myshopify.com'), true);
+    assert.equal(ehSubdominioHospedado('aurelia.shop'), false);
+    // A plataforma em si não é candidato
+    assert.equal(ehSubdominioHospedado('myshopify.com'), false);
+  });
+
+  it('gera afixo em português que anúncio de golpe usa', () => {
+    const c = gerarCandidatos({ marca: 'aurelia', oficiais: [] });
+    for (const a of ['aurelia-brasil.com.br', 'aurelia-oficial.com.br', 'aurelia-originais.com.br']) {
+      assert.equal(c.includes(a), true, `faltou ${a}`);
+    }
+  });
+
+  it('não duplica nem gera subdomínio de plataforma oficial da marca', () => {
+    const c = gerarCandidatos({
+      marca: 'aurelia',
+      oficiais: ['aurelia.myshopify.com'],
+      incluirHospedados: true,
+    });
+    assert.equal(c.includes('aurelia.myshopify.com'), false);
+    assert.equal(new Set(c).size, c.length);
+  });
+});

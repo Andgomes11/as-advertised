@@ -1,0 +1,79 @@
+# Segunda rodada de vigilância — 30 marcas. Formato: marca|domínios oficiais
+#
+# Critérios herdados da primeira rodada:
+#  · nome distintivo — "Vivo" quebrou o método por ser palavra comum em três
+#    idiomas E marca de duas empresas globais diferentes
+#  · varejo de consumo — é onde imitar compensa
+#  · porte médio ou grande — Riachuelo deu 1 domínio ativo e Chilli Beans 4,
+#    superfície pequena demais para dizer qualquer coisa
+#
+# A escolha privilegia CATEGORIAS NÃO TESTADAS. A primeira rodada foi moda,
+# calçado, cosmético e eletrônico. Faltam farmácia, suplemento, pet, casa,
+# alimento, livraria e joalheria — categorias onde o golpe brasileiro é comum
+# e sobre as quais não temos nenhum dado.
+#
+# Nomes de até quatro letras (Petz, Avon) caem no caminho conservador do
+# classificador: só título e cabeçalho contam, nunca densidade no corpo. É de
+# propósito, e significa que eles vão render menos — não que estejam limpos.
+#
+# OFICIAIS INCLUI OS DOMÍNIOS ESTRANGEIROS DA MARCA. Lista incompleta produz
+# falso positivo, não falso negativo: foi assim que a `havaianas.online`
+# (Havaianas África do Sul) quase virou acusação, e nesta rodada a `westwing.de`
+# ficou de fora — a Westwing é alemã, e o `.de` é operação própria dela. Quando a
+# marca vende fora do Brasil, procurar o domínio de cada mercado antes de rodar
+# custa dois minutos e evita mandar e-mail errado.
+#
+# E SÓ ENTRA DOMÍNIO CONFERIDO À MÃO. A direção do erro aqui é a pior de todas:
+# domínio na lista de oficiais é EXCLUÍDO dos candidatos, então um chute errado
+# não gera alerta falso — gera silêncio, e silêncio se lê como marca limpa.
+# Conferidos abrindo, com título que identifica a marca: westwing.de,
+# dafiti.com.ar, dafiti.com.co. Não conferidos e por isso FORA da lista, mesmo
+# sendo plausíveis: avon.pl e decathlon.fr (403 para ferramenta automatizada),
+# avon.uk.com e decathlon.com (título vazio, conteúdo por JavaScript),
+# useamaro.com e dafiti.cl (não resolvem em DNS).
+
+# ── farmácia e suplemento ────────────────────────────────────────────────
+Drogasil|drogasil.com.br,drogasil.com
+Panvel|panvel.com,panvel.com.br
+Pague Menos|paguemenos.com.br,paguemenos.com
+Growth Supplements|growthsupplements.com.br
+Integralmedica|integralmedica.com.br
+Max Titanium|maxtitanium.com.br
+
+# ── pet ──────────────────────────────────────────────────────────────────
+Petlove|petlove.com.br,petlove.com
+Cobasi|cobasi.com.br,cobasi.com
+Petz|petz.com.br,petz.com
+
+# ── casa e móveis ────────────────────────────────────────────────────────
+Mobly|mobly.com.br,mobly.com
+Tok Stok|tokstok.com.br,tokstok.com
+Camicado|camicado.com.br
+Westwing|westwing.com.br,westwing.com,westwing.de
+
+# ── moda e beleza (categorias novas dentro do segmento) ──────────────────
+Amaro|amaro.com,amaro.com.br
+Dafiti|dafiti.com.br,dafiti.com,dafiti.com.ar,dafiti.com.co
+Sallve|sallve.com.br
+Quem Disse Berenice|quemdisseberenice.com.br
+Eudora|eudora.com.br
+Avon|avon.com.br,avon.com
+Jequiti|jequiti.com.br
+
+# ── eletrônico e eletroportátil ──────────────────────────────────────────
+Multilaser|multilaser.com.br,multilaser.com
+Intelbras|intelbras.com.br,intelbras.com
+
+# ── alimento ─────────────────────────────────────────────────────────────
+Piracanjuba|piracanjuba.com.br
+Bauducco|bauducco.com.br,bauducco.com
+Nestle|nestle.com.br,nestle.com
+
+# ── livraria e cultura ───────────────────────────────────────────────────
+Saraiva|saraiva.com.br
+Livraria Cultura|livrariacultura.com.br
+
+# ── joalheria, brinquedo, esporte ────────────────────────────────────────
+Vivara|vivara.com.br,vivara.com
+Ri Happy|rihappy.com.br
+Decathlon|decathlon.com.br
