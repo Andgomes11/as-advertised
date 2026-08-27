@@ -166,3 +166,76 @@ describe('subdomínio de plataforma e afixos em português', () => {
     assert.equal(new Set(c).size, c.length);
   });
 });
+
+/**
+ * As três classes de erro de digitação que faltavam, medidas contra o dnstwist.
+ *
+ * Comparando os dois geradores sobre "havaianas" em 26/08/2026, só 21 rótulos de
+ * 144 meus e 521 dele coincidiam — eles cobrem espaços quase disjuntos. Ele ganha
+ * de longe no erro de digitação (104 inserções e 99 trocas contra 7 e 2 minhas) e
+ * este bloco traz essas classes para cá:
+ *
+ *  · troca por tecla adjacente — `hsvaianas`, a mão que escorrega uma tecla
+ *  · transposição — `ahvaianas`, os dedos na ordem errada
+ *  · hífen no meio — `ha-vaianas`, que registrador aceita e olho não vê
+ *
+ * O que NÃO entrou, e a razão está medida: inserção de tecla vizinha era a maior
+ * classe dele (104 rótulos), e é a menos plausível — `hbavaianas` não é erro que
+ * alguém comete de verdade, e a duplicação de letra que já existe aqui cobre o
+ * caso plausível de inserção. Cada rótulo custa DNS multiplicado por 19 TLDs.
+ */
+describe('erro de digitação por teclado', () => {
+  const rotulos = (marca: string, limite = 4000) =>
+    new Set(
+      gerarCandidatos({ marca, oficiais: [`${marca.toLowerCase()}.com.br`], limite }).map(
+        (d) => d.split('.')[0]!,
+      ),
+    );
+
+  it('troca cada letra por uma tecla vizinha', () => {
+    const r = rotulos('Havaianas');
+    // h→g e a→s são vizinhas de teclado; as duas precisam aparecer.
+    assert.ok(r.has('gavaianas'), 'h trocado por g');
+    assert.ok(r.has('hsvaianas'), 'primeiro a trocado por s');
+  });
+
+  it('transpõe letras adjacentes', () => {
+    const r = rotulos('Havaianas');
+    assert.ok(r.has('ahvaianas'), 'as duas primeiras trocadas de lugar');
+    assert.ok(r.has('havaiaans'), 'as duas últimas antes do s');
+  });
+
+  it('insere hífen no meio, que registrador aceita', () => {
+    const r = rotulos('Havaianas');
+    assert.ok(r.has('ha-vaianas'));
+    assert.ok(r.has('havaiana-s') === false, 'hífen antes do último caractere não vale a pena');
+  });
+
+  it('não gera rótulo inválido: hífen no começo ou no fim', () => {
+    for (const d of gerarCandidatos({ marca: 'Havaianas', oficiais: [], limite: 4000 })) {
+      const rotulo = d.split('.')[0]!;
+      assert.ok(!rotulo.startsWith('-'), `${d} começa com hífen`);
+      assert.ok(!rotulo.endsWith('-'), `${d} termina com hífen`);
+    }
+  });
+
+  it('marca de três letras não explode nem gera lixo', () => {
+    const d = gerarCandidatos({ marca: 'Oyo', oficiais: [], limite: 4000 });
+    assert.ok(d.length > 0);
+    for (const x of d) assert.match(x.split('.')[0]!, /^[a-z0-9][a-z0-9-]*$/);
+  });
+
+  it('as classes novas rendem exatamente os 54 rótulos que a aritmética prevê', () => {
+    // Antes das três classes, "havaianas" rendia 144 rótulos — número medido na
+    // comparação com o dnstwist. As novas somam, para uma raiz de 9 letras:
+    //
+    //   troca por tecla vizinha  h(6) a(4) v(4) a(4) i(4) a(4) n(4) a(4) s(6) = 40
+    //   transposição             8 pares adjacentes, nenhum de letras iguais   =  8
+    //   hífen no meio            posições 2 a 7                                =  6
+    //                                                                     total  54
+    //
+    // Afirmar o total em vez de "aumentou" é o que faz este teste pegar uma
+    // classe que pare de gerar: 144 + 54 = 198, e qualquer desvio é regressão.
+    assert.equal(rotulos('Havaianas').size, 198);
+  });
+});

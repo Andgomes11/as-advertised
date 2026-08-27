@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { limiteParaCobertura } from '../src/discovery/candidatos.ts';
 import { validarSlug, validarVarredura } from '../src/console/entrada.ts';
 
 const base = { marca: 'Aurelia', oficiais: 'aurelia.com.br,aurelia.com', limite: 800 };
@@ -65,12 +66,24 @@ describe('validarVarredura', () => {
     assert.equal(r.ok === false && r.campo, 'oficiais');
   });
 
-  it('limite fora da faixa é recusado, ausente vira 800', () => {
+  it('limite fora da faixa é recusado; ausente é derivado da marca, não um 800 fixo', () => {
+    // O 800 fixo foi medido como defeito em 26/08/2026: "havaianas" precisa de
+    // 807 candidatos para cobrir todo rótulo nos 4 TLDs de maior rendimento, e
+    // "Magazine Luiza" de 927. Com 800, a fila era cortada no meio de `.shop` —
+    // o TLD onde estavam as quatro imposturas confirmadas da Havaianas. Numa
+    // demonstração ao vivo, na frente do cliente, sem uma linha dizendo isso.
     assert.equal(validarVarredura({ ...base, limite: 10 }).ok, false);
     assert.equal(validarVarredura({ ...base, limite: 5000 }).ok, false);
     assert.equal(validarVarredura({ ...base, limite: 1.5 }).ok, false);
+
+    const hav = validarVarredura({ ...base, marca: 'Havaianas', limite: undefined });
+    assert.equal(hav.ok && hav.valor.limite, limiteParaCobertura('Havaianas', 4));
+
+    const mgl = validarVarredura({ ...base, marca: 'Magazine Luiza', limite: undefined });
+    assert.equal(mgl.ok && mgl.valor.limite, limiteParaCobertura('Magazine Luiza', 4));
+    assert.ok(mgl.ok && mgl.valor.limite > 800, 'nome longo precisa de mais que o antigo fixo');
     const r = validarVarredura({ marca: base.marca, oficiais: base.oficiais });
-    assert.equal(r.ok && r.valor.limite, 800);
+    assert.equal(r.ok && r.valor.limite, limiteParaCobertura(base.marca, 4));
   });
 
   it('corpo que não é objeto é recusado sem exceção', () => {

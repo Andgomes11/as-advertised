@@ -310,10 +310,16 @@ $('#form-varredura').addEventListener('submit', async (ev) => {
   botao.disabled = true;
   botao.textContent = 'varrendo…';
   const marca = $('#marca').value.trim();
+  // Campo vazio significa automático: o servidor deriva quantos candidatos são
+  // precisos para cobrir todo rótulo nos TLDs de maior rendimento desta marca.
+  // Mandar um número fixo era o defeito — 800 cortava `.shop` na Havaianas.
+  const variacoes = $('#limite').value.trim();
+  const corpoPedido = { marca, oficiais: $('#oficiais').value };
+  if (variacoes !== '') corpoPedido.limite = Number(variacoes);
   const { ok, status, corpo } = await buscar('/api/varredura', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ marca, oficiais: $('#oficiais').value, limite: Number($('#limite').value) }),
+    body: JSON.stringify(corpoPedido),
   });
   if (!ok) {
     botao.disabled = false;

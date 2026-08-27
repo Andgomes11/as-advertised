@@ -22,7 +22,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve4 } from 'node:dns/promises';
 
-import { ehSubdominioHospedado, gerarCandidatos, normalizarMarca } from '../discovery/candidatos.ts';
+import {
+  ehSubdominioHospedado,
+  gerarCandidatos,
+  limiteParaCobertura,
+  normalizarMarca,
+} from '../discovery/candidatos.ts';
 import { alvoDeStubJs, classificarPagina, type NaturezaDominio } from '../discovery/natureza.ts';
 import { agrupar, conjuntos as agruparConjuntos } from '../discovery/resumo.ts';
 import { impressaoDaPagina, type ImpressaoDaPagina } from '../discovery/impressao.ts';
@@ -49,7 +54,23 @@ const opcao = (n: string) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const oficiais = (opcao('oficiais') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-const limite = Number(opcao('limite')) || 400;
+/**
+ * O teto de candidatos, derivado de uma afirmação de cobertura.
+ *
+ * `--cobrir N` diz "todo rótulo nos N TLDs de maior rendimento" e o número sai
+ * do gerador. Substitui `--limite`, que era um chute: 800 foi escolhido quando
+ * "havaianas" gerava 144 rótulos e, aos 198, passou a truncar a fila no meio de
+ * `.shop` — onde estavam as quatro imposturas confirmadas da marca. Ninguém
+ * seria avisado, porque candidato que não entra na fila não aparece em lugar
+ * nenhum do relatório.
+ *
+ * `--limite` continua aceito e ganha, para quem quer um orçamento fixo por
+ * razão de custo. A diferença é que agora a escolha é declarada em vez de
+ * herdada.
+ */
+const cobrir = Number(opcao('cobrir')) || 0;
+const limiteExplicito = Number(opcao('limite')) || 0;
+const limite = limiteExplicito || (cobrir && marca ? limiteParaCobertura(marca, cobrir) : 400);
 const pausaMs = Number(opcao('pausa')) || 1500;
 /**
  * Timeout de HTTP e RDAP.
@@ -115,7 +136,7 @@ const emitir = (e: Evento): void => {
 const dormir = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 if (!marca) {
-  console.error('uso: npm run vigiar -- "<marca>" --oficiais dominio1,dominio2 [--limite N] [--pausa ms]');
+  console.error('uso: npm run vigiar -- "<marca>" --oficiais dominio1,dominio2 [--cobrir N | --limite N] [--pausa ms]');
   process.exit(1);
 }
 if (oficiais.length === 0) {
@@ -134,7 +155,20 @@ const candidatos = gerarCandidatos({
 fala(`\nMARCA     ${marca}  (raiz: ${normalizarMarca(marca)})`);
 fala(`OFICIAIS  ${oficiais.join(', ')}`);
 linha();
-fala(`  ${candidatos.length} candidatos gerados. Resolvendo DNS…`);
+fala(
+  `  ${candidatos.length} candidatos gerados` +
+    (cobrir && !limiteExplicito
+      ? ` (todo rótulo nos ${cobrir} TLDs de maior rendimento; os demais TLDs não foram sondados)`
+      : ` (teto fixo de ${limite})`) +
+    '. Resolvendo DNS…',
+);
+// O aviso é só para teto explícito que cortou. Com `--cobrir`, a cauda não
+// sondada é o combinado — já está dito na linha acima, e repetir como ⚠ a cada
+// rodada gastaria o único aviso que existe para o caso em que a fila foi cortada
+// sem ninguém pedir.
+if (limiteExplicito && candidatos.length >= limite) {
+  fala(`  ⚠ o teto de ${limite} truncou a fila; há candidatos não sondados`);
+}
 emitir(eventoFase('candidatos', candidatos.length, candidatos.length));
 
 // ── passo 2: quem existe ───────────────────────────────────────────────────

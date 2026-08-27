@@ -37,7 +37,7 @@ grep -vE '^\s*(#|$)' "$LISTA" | while IFS='|' read -r marca oficiais; do
   # de que existiram. O arquivo é a trilha de auditoria: o que ele não guarda
   # não dá para reclassificar depois sem rodar tudo de novo.
   npm run vigiar -- "$marca" --oficiais "$oficiais" \
-    --limite 800 --pausa 1000 --json "$JSON_DIR/$slug-$INSTANTE.json" >> "$SAIDA" 2>&1
+    --cobrir 4 --pausa 1000 --json "$JSON_DIR/$slug-$INSTANTE.json" >> "$SAIDA" 2>&1
 done
 
 # ── conferência ────────────────────────────────────────────────────────────

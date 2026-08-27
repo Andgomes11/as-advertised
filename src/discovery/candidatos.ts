@@ -85,6 +85,24 @@ const AFIXOS = [
   'fretegratis', 'cadastro', 'premio', 'sorteio', 'aniversario',
 ] as const;
 
+/**
+ * Teclas vizinhas no QWERTY, para o erro que a mão comete.
+ *
+ * Entrou depois de medir contra o dnstwist sobre "havaianas" em 26/08/2026: ele
+ * gerava 99 trocas de letra contra 2 minhas, e os dois geradores tinham só 21
+ * rótulos em comum de 144 e 521. Erro de digitação e intenção comercial são
+ * espaços quase disjuntos, e eu só cobria o segundo.
+ *
+ * Só letras. Dígito vizinho existe no teclado e quase nunca em nome de marca.
+ */
+const VIZINHAS: Record<string, string> = {
+  q: 'wa', w: 'qeas', e: 'wrsd', r: 'etdf', t: 'ryfg', y: 'tugh', u: 'yihj',
+  i: 'uojk', o: 'ipkl', p: 'ol',
+  a: 'qwsz', s: 'awedzx', d: 'serfxc', f: 'drtgcv', g: 'ftyhvb', h: 'gyujbn',
+  j: 'huiknm', k: 'jiolm', l: 'kop',
+  z: 'asx', x: 'zsdc', c: 'xdfv', v: 'cfgb', b: 'vghn', n: 'bhjm', m: 'njk',
+};
+
 /** Trocas que enganam o olho em fonte pequena. */
 const HOMOGLIFOS: ReadonlyArray<readonly [string, string]> = [
   ['rn', 'm'], ['m', 'rn'], ['l', 'i'], ['i', 'l'],
@@ -126,13 +144,14 @@ export function normalizarMarca(bruta: string): string {
     .replace(/[^a-z0-9]/g, '');
 }
 
-export function gerarCandidatos(pedido: PedidoCandidatos): string[] {
-  const raiz = normalizarMarca(pedido.marca);
-  if (raiz.length < 3) return [];
-
-  const proibidos = new Set(
-    pedido.oficiais.map((o) => o.toLowerCase().replace(/^(https?:\/\/)?(www\.)?/, '')),
-  );
+/**
+ * Os rótulos que uma raiz produz, em ordem de valor esperado.
+ *
+ * `Set` e não array: as classes se sobrepõem — omitir a segunda letra de
+ * "havaianas" e trocá-la pela vizinha às vezes dão o mesmo rótulo — e a ordem de
+ * inserção do `Set` é a ordem de valor, que é o que o teto usa para cortar.
+ */
+function construirRotulos(raiz: string): Set<string> {
   const rotulos = new Set<string>();
 
   // 1. A raiz limpa em outro TLD — o mais comum e o mais eficaz.
@@ -156,6 +175,62 @@ export function gerarCandidatos(pedido: PedidoCandidatos): string[] {
     const i = raiz.indexOf(de);
     if (i >= 0) rotulos.add(raiz.slice(0, i) + para + raiz.slice(i + de.length));
   }
+
+  // 5. Tecla vizinha: a mão que escorrega uma tecla para o lado. É a classe que
+  // mais faltava — 2 rótulos contra 99 do dnstwist antes disto.
+  for (let i = 0; i < raiz.length; i++) {
+    for (const v of VIZINHAS[raiz[i]!] ?? '') {
+      rotulos.add(raiz.slice(0, i) + v + raiz.slice(i + 1));
+    }
+  }
+
+  // 6. Transposição: os dedos na ordem errada. Barato e comum.
+  for (let i = 0; i < raiz.length - 1; i++) {
+    rotulos.add(raiz.slice(0, i) + raiz[i + 1] + raiz[i] + raiz.slice(i + 2));
+  }
+
+  // 7. Hífen no meio. Registrador aceita e olho não vê. Fica longe das pontas:
+  // hífen na primeira ou na última posição é rótulo inválido, e adjacente a elas
+  // não engana ninguém.
+  for (let i = 2; i < raiz.length - 1; i++) {
+    rotulos.add(`${raiz.slice(0, i)}-${raiz.slice(i)}`);
+  }
+
+  return rotulos;
+}
+
+/**
+ * Quantos candidatos custa cobrir todo rótulo nos `tlds` primeiros TLDs.
+ *
+ * Existe porque `--limite 800` era um número mágico e mágica caduca. 800 foi
+ * escolhido quando "havaianas" gerava 144 rótulos; ao chegar a 198, o mesmo 800
+ * passou a cortar 5 rótulos **em `.shop`** — o TLD onde estavam todas as quatro
+ * imposturas confirmadas da marca. A perda foi silenciosa: nenhuma linha do
+ * relatório dizia que a fila tinha sido truncada no meio do TLD que produz.
+ *
+ * Derivar o teto de uma frase verificável ("todo rótulo nos 4 TLDs de maior
+ * rendimento") troca a mágica por uma afirmação que um teste confere. E como o
+ * número acompanha o tamanho da marca, nome curto passa a custar menos em vez de
+ * pagar o mesmo orçamento fixo de um nome longo.
+ *
+ * O `TLDS.length` da parcela fixa é a raiz limpa, que sai em todos os TLDs antes
+ * de qualquer permutação — essa parte da fila nunca é o que se corta.
+ */
+export function limiteParaCobertura(marca: string, tlds: number): number {
+  const raiz = normalizarMarca(marca);
+  if (raiz.length < 3) return 0;
+  const resto = construirRotulos(raiz).size - 1;
+  return TLDS.length + resto * Math.max(0, Math.min(tlds, TLDS.length));
+}
+
+export function gerarCandidatos(pedido: PedidoCandidatos): string[] {
+  const raiz = normalizarMarca(pedido.marca);
+  if (raiz.length < 3) return [];
+
+  const proibidos = new Set(
+    pedido.oficiais.map((o) => o.toLowerCase().replace(/^(https?:\/\/)?(www\.)?/, '')),
+  );
+  const rotulos = construirRotulos(raiz);
 
   const candidatos: string[] = [];
   const vistos = new Set<string>();

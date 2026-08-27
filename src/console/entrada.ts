@@ -7,6 +7,8 @@
  * teoria, e é justamente por isso que existem as duas.
  */
 
+import { limiteParaCobertura } from '../discovery/candidatos.ts';
+
 export type Validacao<T> =
   | { ok: true; valor: T }
   | { ok: false; motivo: string; campo: string };
@@ -28,7 +30,20 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
 const LIMITE_MIN = 50;
 const LIMITE_MAX = 2000;
-const LIMITE_PADRAO = 800;
+
+/**
+ * Quantos TLDs de maior rendimento a varredura padrão cobre por inteiro.
+ *
+ * O padrão era 800 candidatos, fixo. Medido em 26/08/2026: "havaianas" precisa de
+ * 807 para cobrir todo rótulo nos 4 primeiros TLDs, e "Magazine Luiza" de 927 —
+ * com 800, a fila era cortada no meio de `.shop`, que é onde estavam as quatro
+ * imposturas confirmadas da Havaianas. Numa demonstração ao vivo, na frente do
+ * cliente, e sem uma linha em lugar nenhum dizendo que a fila tinha sido cortada.
+ *
+ * Derivar da marca também barateia nome curto: "Vivo" pede 631 em vez de pagar o
+ * mesmo orçamento fixo de um nome longo.
+ */
+const TLDS_COBERTOS = 4;
 
 const recusa = (campo: string, motivo: string): Validacao<never> => ({ ok: false, campo, motivo });
 
@@ -72,7 +87,12 @@ export function validarVarredura(bruto: unknown): Validacao<EntradaVarredura> {
   const ruim = oficiais.find((o) => o.length < 4 || o.length > 253 || !HOSTNAME.test(o));
   if (ruim !== undefined) return recusa('oficiais', `"${ruim}" não parece um domínio`);
 
-  const limite = b.limite === undefined ? LIMITE_PADRAO : b.limite;
+  // Ausente significa "cubra o que precisa ser coberto", e o número sai do
+  // gerador. O teto duro continua valendo: marca muito longa geraria uma fila
+  // maior do que uma demonstração aguenta, e nesse caso a cobertura é o que cede
+  // — mas cede contra um limite declarado, não contra um número mágico.
+  const limite =
+    b.limite === undefined ? Math.min(limiteParaCobertura(marca, TLDS_COBERTOS), LIMITE_MAX) : b.limite;
   if (
     typeof limite !== 'number' ||
     !Number.isInteger(limite) ||

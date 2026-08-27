@@ -5,7 +5,7 @@
 [![ci](https://github.com/Andgomes11/motor-confianca/actions/workflows/ci.yml/badge.svg)](https://github.com/Andgomes11/motor-confianca/actions/workflows/ci.yml)
 [![License: FSL-1.1-ALv2](https://img.shields.io/badge/license-FSL--1.1--ALv2-16656e)](LICENSE.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522.6-16656e)](package.json)
-[![Tests](https://img.shields.io/badge/tests-355%20passing-16656e)](test)
+[![Tests](https://img.shields.io/badge/tests-367%20passing-16656e)](test)
 
 ![The brand surveillance console showing a live scan report](docs/media/report.png)
 
@@ -52,7 +52,7 @@ consumer distribution.
 
 ```bash
 npm install                 # @anthropic-ai/sdk and zod; typescript and @types/node
-npm test                    # 355 tests, ~1s
+npm test                    # 367 tests, ~1s
 npm run typecheck
 
 npm run eval                # the 30 labelled cases from the validation spreadsheet
@@ -76,8 +76,9 @@ npm run vigiar -- "Brand" --oficiais brand.com,brand.co.uk --json out.json
 
 `npm run console:demo` serves three screens on `127.0.0.1` only.
 
-**Scan** runs a real sweep and streams progress: 800 variations generated, N alive
-in DNS, then each domain judged as it lands. On a shared screen the four minutes
+**Scan** runs a real sweep and streams progress: as many variations as it takes to
+cover every label across the four highest-yield TLDs — derived from the brand, not
+a fixed number — then N alive in DNS, then each domain judged as it lands. On a shared screen the four minutes
 stop being a wait and become the argument.
 
 ![The scan screen before a run, showing the funnel as a map](docs/media/scan.png)
@@ -272,7 +273,7 @@ acts on it, is the work. The code is how it scales.
 Working software with measured behaviour, not a product. There is no hosted
 service, no authentication, no multi-tenancy, and no support commitment.
 
-- 355 tests, 30 labelled regression cases, `tsc --noEmit` clean
+- 367 tests, 30 labelled regression cases, `tsc --noEmit` clean
 - Two full sweeps over 50 brands, results verified by hand
 - Zero external validation: no brand has yet replied to anything
 
