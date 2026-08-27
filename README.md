@@ -246,10 +246,25 @@ implement. When a name changes there, it changes here. The persisted `natureza`
 values (`loja`, `estacionado`, `inacessivel`) are part of the stored data format
 and are stable for the same reason.
 
-The original engineering log — 1,356 lines, denser than this, and the record of
-every rule that died and the number it cost — is kept **outside this repository**
-for now. It names third parties throughout, and sanitising it properly is its own
-job rather than a `sed` command.
+## The engineering log
+
+**[docs/engineering-log.md](docs/engineering-log.md)** — 1,356 lines, denser than
+this README, and the record of every rule that died and the number it cost. The
+false positive that nearly ended a customer demo, the counter that was
+structurally zero for a whole run, the source that degrades silently and always
+in the direction that reads as good news.
+
+It was written against real scans, so publishing it needed the same rule the
+data section above describes. Every natural person is gone. Every accused
+third-party domain is an invented domain of the same form — same affix, same
+dropped letter, same TLD — so the finding still demonstrates what it
+demonstrated. Each of those placeholders was checked against DNS **and** RDAP and
+was unregistered when this was written; the first pass collided with 15 real
+registered domains, four of which had no DNS records at all and were caught only
+by RDAP. Brands in the victim role are named, because the exposure is
+asymmetric.
+
+The Portuguese original stays out of the repository.
 
 ## How this was built
 

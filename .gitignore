@@ -28,7 +28,9 @@ emails-marcas.md
 # methodology (fixtures/COLETA.md) is the publishable part; the list is not.
 fixtures/lojas-pequenas.txt
 
-# The original engineering log (1,356 lines) names third parties and natural
-# persons throughout. It stays local until sanitised; the English README is the
-# published record.
+# The original engineering log (1,356 lines, Portuguese) names third parties and
+# natural persons throughout. It stays local. The published record is
+# docs/engineering-log.md: the same log, translated, with every natural person
+# removed and every accused third-party domain replaced by an invented domain of
+# the same form, each checked against DNS and RDAP to prove it is unregistered.
 docs/engineering-log.pt-BR.md
