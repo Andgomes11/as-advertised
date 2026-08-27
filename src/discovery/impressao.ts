@@ -14,6 +14,20 @@
  *
  * O hash é gravado na saída JSON para que o cruzamento entre marcas — que é onde
  * ele vale mais — seja feito depois, sobre o arquivo, sem rodar a rede de novo.
+ *
+ * Hash exato, e não similaridade aproximada — medido, não suposto. Em 26/08/2026,
+ * sobre as 296 impressões já gravadas, trocar por semelhança de trigramas produz
+ * 969 pares novos e quase todos são **template de provedor**, não de operador:
+ * "Rebrandly", "HugeDomains", a página de venda do GoDaddy com preços diferentes.
+ * Agrupar isso afirma "estes dois domínios estão estacionados no mesmo mercado",
+ * que é verdade e não serve para nada. O caso que importa — `havaianas-shop.shop`
+ * e `havaians.shop`, a mesma cópia em duas fachadas — o hash exato já pega, porque
+ * quem copia um template copia o título junto.
+ *
+ * O dnstwist faz melhor com ssdeep/TLSH sobre o HTML inteiro e pHash sobre
+ * screenshot, e faz melhor justamente por usar o corpo da página, que carrega
+ * muito mais sinal que título e cabeçalho. Revisitar exige guardar o HTML, que é
+ * outra decisão. Sobre o que se guarda hoje, aproximado perde para exato.
  */
 import { createHash } from 'node:crypto';
 

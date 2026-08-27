@@ -33,6 +33,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
   third-party data.
 - NDJSON event mode (`vigiar --eventos`) so the console never parses prose.
 
+### Measured and rejected
+- **Fuzzy page similarity** (ssdeep/TLSH-style), over the 296 fingerprints already
+  recorded: 969 new pairs, nearly all *provider* templates rather than operator
+  ones — Rebrandly, HugeDomains, GoDaddy's for-sale page at two different prices.
+  The case that matters, one operator behind two storefronts, the exact hash
+  already catches. Approximate loses to exact on what is stored today.
+- **Certificate Transparency**, re-tested three ways and all three still shut:
+  crt.sh answers 502 on repeated attempts; certspotter's free tier returns only
+  subdomains of the domain queried; and the public certstream server opens the
+  WebSocket and sends nothing, which is the worst failure mode because it looks
+  connected. CT remains the one source that finds what permutation cannot
+  imagine, and it now costs a self-hosted aggregator or a contract.
+
 ### Fixed
 - "Has MX" would have been noise. Of ten live domains with MX records on one
   brand, three publish a null MX (RFC 7505) — an explicit statement that the
