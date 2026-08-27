@@ -6,12 +6,22 @@
  * problema de **achar** — o cliente quer saber de `magazineluiza-ofertas.com.br`
  * antes do cliente dele cair nele.
  *
- * A alternativa seria Certificate Transparency (crt.sh), que enxerga certificado
- * emitido de verdade em vez de adivinhar nomes. Foi a primeira escolha e caiu:
- * o crt.sh responde 502 com frequência, e a API gratuita do certspotter só
- * lista subdomínios do domínio consultado — acha `loja.marca.com.br` e não
- * `marca-ofertas.com.br`, que é exatamente o caso. Vale voltar a ela como canal
- * complementar quando houver contrato; ela pega o que permutação não imagina.
+ * A alternativa seria Certificate Transparency, que enxerga certificado emitido
+ * de verdade em vez de adivinhar nomes. Foi a primeira escolha e caiu, e em
+ * 26/08/2026 foi testada de novo — os três caminhos gratuitos continuam fechados:
+ *
+ *   crt.sh                 502 em três tentativas espaçadas
+ *   certspotter (grátis)   devolve `connect.havaianas.com`: subdomínio do domínio
+ *                          consultado, nunca `havaianas-shop.shop`
+ *   certstream (calidog)   o WebSocket ABRE e não chega mensagem nenhuma em 20s,
+ *                          que é o pior modo de falha porque parece conectado
+ *
+ * O certstream.dev, escrito como substituto, não publica endpoint público: é só
+ * auto-hospedado. Então CT hoje custa ou operar um agregador ligado o tempo todo
+ * consumindo os logs, ou contrato. O valor continua real — CT acha o que
+ * permutação não imagina, que é a limitação desta abordagem inteira — mas é
+ * decisão de infraestrutura, não uma linha de código. Registrado aqui para
+ * ninguém reabrir o caminho sem saber que ele foi medido duas vezes.
  *
  * Geração é barata e previsível. O caro é resolver DNS e verificar, então este
  * módulo só produz a lista — quem filtra é o passo seguinte.
