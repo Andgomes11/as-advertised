@@ -80,6 +80,8 @@ const paraDiff = (r: RodadaLida): RodadaParaDiff => ({
     destino: a.destino,
     hash: a.impressao?.hash,
     idadeDias: a.idadeDias,
+    correio: a.correio,
+    correioHosts: a.correioHosts,
   })),
 });
 

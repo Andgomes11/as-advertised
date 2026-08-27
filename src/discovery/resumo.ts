@@ -8,6 +8,7 @@
  * saber quais têm prazo, quais viram negociação e quais não são nada.
  */
 import type { NaturezaDominio } from './natureza.ts';
+import type { EstadoDoCorreio } from './correio.ts';
 
 export interface AchadoResumivel {
   dominio: string;
@@ -21,6 +22,8 @@ export interface AchadoResumivel {
   titular?: string;
   /** Para onde o domínio levou, quando levou para outro lugar. */
   destino?: string;
+  /** Estado da caixa de correio. Ausente quando o MX não foi consultado. */
+  correio?: EstadoDoCorreio;
 }
 
 export interface Resumo<T> {
@@ -42,6 +45,20 @@ export interface Resumo<T> {
    * o mesmo defeito que zerou "retidos sem operar" por uma rodada inteira.
    */
   inacessiveis: T[];
+  /**
+   * Montados para receber e-mail — e só os que têm caixa de verdade.
+   *
+   * Grupo próprio, e não agravante de `ameaca`, porque o sinal é ortogonal à
+   * página. Medido na Havaianas: a impostura confirmada tem MX de estacionamento,
+   * e os dois domínios com caixa configurada no nome da marca estavam em
+   * `inacessiveis` — sem página para julgar, invisíveis no relatório inteiro.
+   * Como agravante, o sinal desapareceria exatamente onde é o único que existe.
+   *
+   * Um domínio entra aqui E continua no grupo da sua natureza. Somar, nunca
+   * mover: tirar a loja falsa da lista de urgência por ela ter MX seria o oposto
+   * do que o sinal quer dizer.
+   */
+  correio: T[];
 }
 
 export function agrupar<T extends AchadoResumivel>(achados: readonly T[]): Resumo<T> {
@@ -78,6 +95,10 @@ export function agrupar<T extends AchadoResumivel>(achados: readonly T[]): Resum
     redirecionam: porNatureza('redireciona'),
     defensivos: porNatureza('redireciona_para_oficial'),
     inacessiveis: porNatureza('inacessivel'),
+    // `configurado` e nada mais. Dos dez domínios da Havaianas com MX, três
+    // recusam e-mail por null MX, dois têm MX do estacionamento e um aponta para
+    // `localhost`. Contar os dez faria o grupo gritar toda rodada.
+    correio: achados.filter((a) => a.correio === 'configurado'),
   };
 }
 

@@ -22,6 +22,15 @@ export interface AchadoJson extends AchadoResumivel {
   regras: string[];
   degradado: boolean;
   nivel: string;
+  /**
+   * Hosts de e-mail, quando há.
+   *
+   * `correio` (o estado) vem de `AchadoResumivel`; só os hosts são daqui, porque
+   * quem lê o relatório quer ver para onde a caixa aponta. Ausente em toda rodada
+   * gravada antes de 26/08/2026 — e ausente significa "não foi consultado", nunca
+   * "não tem".
+   */
+  correioHosts?: string[];
 }
 
 export interface RodadaLida {

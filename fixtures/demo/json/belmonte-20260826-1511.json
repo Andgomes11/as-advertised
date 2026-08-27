@@ -22,7 +22,11 @@
       "degradado": false,
       "nivel": "Atenção",
       "idadeDias": 1499,
-      "titular": "Registrante Exemplo 1 (dado sintético)"
+      "titular": "Registrante Exemplo 1 (dado sintético)",
+      "correio": "configurado",
+      "correioHosts": [
+        "mail.belmonteshop.com.br"
+      ]
     },
     {
       "dominio": "belmont.com.br",
@@ -37,7 +41,11 @@
       "degradado": false,
       "nivel": "Atenção",
       "idadeDias": 1499,
-      "titular": "Registrante Exemplo 1 (dado sintético)"
+      "titular": "Registrante Exemplo 1 (dado sintético)",
+      "correio": "configurado",
+      "correioHosts": [
+        "mail.belmont.com.br"
+      ]
     },
     {
       "dominio": "belmonteoutlet.com",
@@ -59,7 +67,8 @@
           "belmonteoutlet.com"
         ],
         "hash": "b2c3d4e5f6070002"
-      }
+      },
+      "correio": "ausente"
     },
     {
       "dominio": "belmonte.shop",
@@ -73,7 +82,8 @@
       ],
       "degradado": false,
       "nivel": "Atenção",
-      "idadeDias": 310
+      "idadeDias": 310,
+      "correio": "ausente"
     }
   ]
 }

@@ -5,7 +5,7 @@
 [![ci](https://github.com/Andgomes11/motor-confianca/actions/workflows/ci.yml/badge.svg)](https://github.com/Andgomes11/motor-confianca/actions/workflows/ci.yml)
 [![License: FSL-1.1-ALv2](https://img.shields.io/badge/license-FSL--1.1--ALv2-16656e)](LICENSE.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522.6-16656e)](package.json)
-[![Tests](https://img.shields.io/badge/tests-367%20passing-16656e)](test)
+[![Tests](https://img.shields.io/badge/tests-378%20passing-16656e)](test)
 
 ![The brand surveillance console showing a live scan report](docs/media/report.png)
 
@@ -52,7 +52,7 @@ consumer distribution.
 
 ```bash
 npm install                 # @anthropic-ai/sdk and zod; typescript and @types/node
-npm test                    # 367 tests, ~1s
+npm test                    # 378 tests, ~1s
 npm run typecheck
 
 npm run eval                # the 30 labelled cases from the validation spreadsheet
@@ -140,6 +140,21 @@ of absence.**
 | A registrant name that disappears | “changed owner” | the Brazilian registry degrades under load and stops publishing the field |
 | A smaller candidate set | “stopped existing” | the domain was never tested |
 | A larger candidate set | “a new domain appeared” | it just entered the tested set; it may be years old |
+
+And one from the newest signal. Adding MX lookup found ten live domains with MX
+records on a single brand — until each was read:
+
+| MX record | what it looks like | what it is |
+|---|---|---|
+| an empty exchange | "configured for email" | **null MX** (RFC 7505): the owner published *this domain accepts no mail* — the opposite claim |
+| `parkmail.dynadot.com` | "configured for email" | the parking provider's default; nobody set up a mailbox |
+| `localhost` | "configured for email" | points at nothing |
+| `mail.<the lookalike domain>` | configured for email | it is |
+
+Ten domains have MX. Four mean something. Counting all ten would have made the
+group shout every run, and a signal that always shouts is a signal nobody reads —
+the same failure as a counter that is structurally zero, arriving from the other
+direction.
 
 Four more, each from a real false positive:
 
@@ -273,7 +288,7 @@ acts on it, is the work. The code is how it scales.
 Working software with measured behaviour, not a product. There is no hosted
 service, no authentication, no multi-tenancy, and no support commitment.
 
-- 367 tests, 30 labelled regression cases, `tsc --noEmit` clean
+- 378 tests, 30 labelled regression cases, `tsc --noEmit` clean
 - Two full sweeps over 50 brands, results verified by hand
 - Zero external validation: no brand has yet replied to anything
 

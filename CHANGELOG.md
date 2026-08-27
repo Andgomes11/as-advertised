@@ -6,6 +6,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 ## [Unreleased]
 
 ### Added
+- MX lookup on live domains, and a group of its own for the ones with a real
+  mailbox. A lookalike domain configured for email is a different and more urgent
+  threat than a fake storefront — it talks to suppliers, customers and the brand's
+  own finance team — and the engine queried only `resolve4`, so the whole vector
+  was invisible. The signal is orthogonal to the page: measured on one brand, the
+  confirmed impostor's MX is parking, while the two domains with a real mailbox in
+  the brand's name had no page to judge and sat in "not classifiable".
 - Three typo classes the candidate generator was missing, measured against
   `dnstwist`: adjacent-key substitution, transposition, and a hyphen in the
   middle. 144 labels to 198 for a nine-letter brand.
@@ -27,6 +34,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 - NDJSON event mode (`vigiar --eventos`) so the console never parses prose.
 
 ### Fixed
+- "Has MX" would have been noise. Of ten live domains with MX records on one
+  brand, three publish a null MX (RFC 7505) — an explicit statement that the
+  domain accepts no mail — two carry the parking provider's default, and one
+  points at `localhost`. Four are real. Counting all ten would have made the group
+  shout every run, which is how a signal stops being read.
 - A fixed candidate cap that silently dropped the productive TLD. `--limite 800`
   was chosen when a nine-letter brand generated 144 labels; at 198 the same 800
   truncated the queue inside `.shop`, where all four confirmed Havaianas

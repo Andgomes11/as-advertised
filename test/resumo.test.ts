@@ -18,6 +18,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { EstadoDoCorreio } from '../src/discovery/correio.ts';
+import type { NaturezaDominio } from '../src/discovery/natureza.ts';
 import { agrupar, conjuntos, type AchadoResumivel } from '../src/discovery/resumo.ts';
 
 const base: AchadoResumivel = {
@@ -251,5 +253,50 @@ describe('conjuntos por titular e por destino', () => {
       c.map((g) => [g.motivo, g.dominios.length]),
       [['destino', 2], ['titular', 3]],
     );
+  });
+});
+
+describe('agrupar — correio', () => {
+  /**
+   * O grupo é ortogonal à natureza da página, e é por isso que existe separado.
+   *
+   * Medido na Havaianas em 26/08/2026: `havaianassale.com` é impostura confirmada
+   * e tem MX de estacionamento; `havaianas-shop.com` não tinha página para
+   * classificar — estava em "não classificáveis", o ponto cego do relatório — e
+   * tem caixa de correio no domínio que imita a marca. Correio não acompanha
+   * loja. Como agravante de `ameaca` ele sumiria justamente onde é o único sinal.
+   */
+  const com = (dominio: string, natureza: NaturezaDominio, correio?: EstadoDoCorreio) => ({
+    dominio,
+    natureza,
+    ameaca: false,
+    incompativel: false,
+    ...(correio === undefined ? {} : { correio }),
+  });
+
+  it('só `configurado` entra — os outros quatro estados não são caixa de ninguém', () => {
+    const r = agrupar([
+      com('caixa.com', 'inacessivel', 'configurado'),
+      com('recusa.com', 'conteudo', 'recusa'),
+      com('parque.com', 'estacionado', 'estacionado'),
+      com('quebrado.com', 'conteudo', 'invalido'),
+      com('nada.com', 'conteudo', 'ausente'),
+      com('nao-consultado.com', 'conteudo'),
+    ]);
+    assert.deepEqual(r.correio.map((a) => a.dominio), ['caixa.com']);
+  });
+
+  it('um domínio com correio continua no grupo da sua natureza', () => {
+    // O grupo soma, não move. Mover faria a loja falsa sair da lista de urgência
+    // por ter MX, que é o oposto do que o sinal quer dizer.
+    const r = agrupar([{ ...com('loja.com', 'loja', 'configurado'), ameaca: true }]);
+    assert.equal(r.lojas.length, 1);
+    assert.equal(r.correio.length, 1);
+  });
+
+  it('domínio inacessível com correio aparece, e era invisível antes', () => {
+    const r = agrupar([com('havaianas-shop.com', 'inacessivel', 'configurado')]);
+    assert.equal(r.inacessiveis.length, 1);
+    assert.equal(r.correio.length, 1, 'sem este grupo, o único sinal do domínio não sairia no relatório');
   });
 });

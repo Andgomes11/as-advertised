@@ -20,7 +20,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { resolve4 } from 'node:dns/promises';
+import { resolve4, resolveMx } from 'node:dns/promises';
 
 import {
   ehSubdominioHospedado,
@@ -31,6 +31,7 @@ import {
 import { alvoDeStubJs, classificarPagina, type NaturezaDominio } from '../discovery/natureza.ts';
 import { agrupar, conjuntos as agruparConjuntos } from '../discovery/resumo.ts';
 import { impressaoDaPagina, type ImpressaoDaPagina } from '../discovery/impressao.ts';
+import { interpretarMx, type Correio, type EstadoDoCorreio } from '../discovery/correio.ts';
 import {
   eventoDominio,
   eventoFase,
@@ -269,6 +270,30 @@ interface Achado {
   urlFinal?: string;
   /** Título, cabeçalhos e hash — para cruzar operadores depois, sobre o arquivo. */
   impressao?: ImpressaoDaPagina;
+  /** Estado da caixa de correio, do MX. Ortogonal à página. */
+  correio?: EstadoDoCorreio;
+  /** Hosts de e-mail em ordem de entrega, quando há. */
+  correioHosts?: string[];
+}
+
+/**
+ * Consulta MX de um domínio vivo, sem nunca derrubar a rodada.
+ *
+ * Só nos vivos: são poucas dezenas contra centenas de candidatos, então o custo
+ * é ruído ao lado do que a rodada já gasta. Erro de resolução vira `ausente` e
+ * não `recusa` — não saber e o dono ter declarado que não recebe e-mail são
+ * frases diferentes, e a segunda não pode ser inventada a partir da primeira.
+ */
+async function lerCorreio(dominio: string): Promise<Correio> {
+  try {
+    const registros = await Promise.race([
+      resolveMx(dominio),
+      new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), timeoutMs)),
+    ]);
+    return interpretarMx(registros.map((r) => ({ prioridade: r.priority, exchange: r.exchange })));
+  } catch {
+    return { estado: 'ausente', hosts: [], motivo: 'não foi possível consultar o MX' };
+  }
 }
 
 const ROTULO: Record<NaturezaDominio, string> = {
@@ -348,6 +373,8 @@ for (const [i, dominio] of vivos.entries()) {
         motivo: `não foi possível abrir: ${'motivo' in pagina ? pagina.motivo : pagina.tipo}`,
       };
 
+  const correio = await lerCorreio(dominio);
+
   achados.push({
     dominio,
     natureza: nat.natureza,
@@ -363,6 +390,8 @@ for (const [i, dominio] of vivos.entries()) {
     degradado: e.dominio?.titularDocumentoOmitido === true,
     urlFinal: pagina.ok ? pagina.url : undefined,
     impressao: pagina.ok ? impressaoDaPagina(pagina.dados) : undefined,
+    correio: correio.estado,
+    correioHosts: correio.hosts.length > 0 ? correio.hosts : undefined,
   });
 
   const u = achados.at(-1)!;
@@ -381,7 +410,8 @@ for (const [i, dominio] of vivos.entries()) {
   fala(
     `  [${String(i + 1).padStart(2)}/${vivos.length}] ${dominio.padEnd(32)} ` +
       `${ROTULO[u.natureza].padEnd(12)} idade ${idade.padStart(6)}  ` +
-      `${u.incompativel ? 'titular≠marca ' : ''}${u.usaMarca ? 'usa-a-marca ' : ''}`,
+      `${u.incompativel ? 'titular≠marca ' : ''}${u.usaMarca ? 'usa-a-marca ' : ''}` +
+      `${u.correio === 'configurado' ? '✉ caixa-de-correio' : ''}`,
   );
   if (i < vivos.length - 1) await dormir(pausaMs);
 }
@@ -392,7 +422,8 @@ const degradados = achados.filter((a) => a.degradado).length;
 // O agrupamento vive em `discovery/resumo.ts` porque aqui não dava para testar,
 // e foi exatamente aqui que "retidos sem operar" ficou zerado para todo TLD que
 // não publica titular. Ver o comentário de `parados` naquele arquivo.
-const { lojas, homonimos, parados, redirecionam, defensivos, inacessiveis } = agrupar(achados);
+const { lojas, homonimos, parados, redirecionam, defensivos, inacessiveis, correio: comCaixa } =
+  agrupar(achados);
 const conjuntos = agruparConjuntos(achados);
 
 fala('\nRESUMO');
@@ -406,6 +437,9 @@ fala(`  redirecionam           ${redirecionam.length}   ← ver para onde antes 
 fala(`  defensivos da marca    ${defensivos.length}   ← nada a fazer`);
 fala(`  conjuntos de um dono   ${conjuntos.length}   ← mesmo destino, titular ou data`);
 fala(`  não classificáveis     ${inacessiveis.length}   ← fora do ar, erro, ou loja trancada`);
+fala(
+  `  com caixa de correio   ${comCaixa.length}   ← montados para e-mail; ameaça independente da página`,
+);
 
 function detalhar(titulo: string, itens: Achado[], nota: string): void {
   if (itens.length === 0) return;
@@ -419,10 +453,19 @@ function detalhar(titulo: string, itens: Achado[], nota: string): void {
         `${s.idadeDias !== undefined ? ` · registrado há ${s.idadeDias} dias` : ''}`,
     );
     fala(`       ${s.motivo}`);
+    if (s.correio === 'configurado') {
+      fala(`       ✉ caixa de correio: ${(s.correioHosts ?? []).join(', ')}`);
+    }
     if (s.regras.length) fala(`       regras: ${s.regras.join(', ')}`);
   }
 }
 
+detalhar(
+  'MONTADOS PARA RECEBER E-MAIL',
+  comCaixa,
+  'Caixa configurada num domínio parecido — conversa com fornecedor, cliente e o financeiro da marca. ' +
+    'Ameaça independente da página: o domínio pode não ter site nenhum. É capacidade instalada, não prova de envio.',
+);
 detalhar(
   'IMITANDO A MARCA — revisar primeiro',
   lojas,

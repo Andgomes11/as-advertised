@@ -489,6 +489,16 @@ async function abrirMarca(slug, marca) {
   );
   alvo.append(
     bloco(
+      'montados para receber e-mail',
+      'Caixa de correio configurada num domínio parecido. Ameaça independente da página: ' +
+        'conversa com fornecedor, cliente e o financeiro da marca. Capacidade instalada, não prova de envio.',
+      'Nenhum domínio parecido tem caixa de correio.',
+      g.correio ?? [],
+      (a) => cartaoDeAchadoDe(a, marca),
+    ),
+  );
+  alvo.append(
+    bloco(
       'descartados na conferência',
       'O motor apontou e a conferência à mão derrubou. Sai da contagem, não do relatório.',
       'Nada foi descartado nesta rodada.',
