@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Email **andersongds37@gmail.com** with `motor-confianca` in the subject.
+Email **andersongds37@gmail.com** with `as-advertised` in the subject.
 Please do not open a public issue for anything exploitable.
 
 Expect an acknowledgement within 5 working days. There is no bounty programme.

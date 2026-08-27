@@ -24,7 +24,7 @@ export interface OpcoesHttp {
 
 const PADRAO = { timeoutMs: 8000, tentativas: 2 };
 
-const UA = 'motor-confianca/0.1 (verificador de ofertas digitais)';
+const UA = 'as-advertised/0.1 (verificador de ofertas digitais)';
 
 /**
  * User-agent de navegador, só para páginas HTML.
